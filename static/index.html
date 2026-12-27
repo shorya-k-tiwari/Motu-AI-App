@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Motu</title>
+<meta name="theme-color" content="#130F0D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Motu">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="/static/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<section id="lock">
+  <img src="/static/icons/icon-192.png" alt="Motu" width="112" height="112">
+  <h1>Motu</h1>
+  <form id="lockForm">
+    <input id="pass" type="password" minlength="4" maxlength="8" placeholder="Passcode" aria-label="Passcode" autocomplete="off" required>
+    <button class="gold">Unlock</button>
+  </form>
+  <p id="lockError" role="alert"></p>
+</section>
+
+<main id="app" hidden>
+  <header>
+    <button id="menu" aria-label="Chat history">☰</button>
+    <select id="model" aria-label="Model">
+      <option value="motu-mono-1">Motu Mono · Instant</option>
+      <option value="motu-oligo-1" selected>Motu Oligo · Balanced</option>
+      <option value="motu-poly-1">Motu Poly · Flagship</option>
+      <option value="motu-starch-1">Motu Starch · Deep Memory</option>
+    </select>
+    <button id="new" aria-label="New chat">＋</button>
+  </header>
+  <div id="feed"></div>
+  <footer>
+    <div id="previews"></div>
+    <div id="attach" hidden>
+      <button data-pick="camera">Take Photo</button>
+      <button data-pick="gallery">Choose from Gallery</button>
+    </div>
+    <div id="composer">
+      <button id="plus" aria-label="Add image">＋</button>
+      <button id="mic" aria-label="Voice input">🎤</button>
+      <textarea id="input" rows="1" placeholder="Ask Motu" aria-label="Message"></textarea>
+      <button id="send" class="gold" aria-label="Send">↑</button>
+    </div>
+  </footer>
+  <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="gallery" type="file" accept="image/*" multiple hidden>
+  <div id="shade" hidden></div>
+  <aside id="side">
+    <h2>Chats</h2>
+    <ul id="list"></ul>
+    <button id="lockBtn" class="gold">Lock App</button>
+  </aside>
+</main>
+</body>
+</html>
