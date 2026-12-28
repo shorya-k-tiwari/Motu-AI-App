@@ -1,4 +1,4 @@
-const CACHE = 'motu-v1';
+const CACHE = 'motu-v2';
 const K = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
 const SHELL = ['/', '/static/styles.css', '/static/app.js', '/static/manifest.json', '/static/icons/icon-192.png',
   K + 'katex.min.css', K + 'katex.min.js', K + 'contrib/mhchem.min.js', K + 'contrib/auto-render.min.js',

@@ -1,4 +1,4 @@
-import base64, binascii, hashlib, hmac, json, logging, secrets, time
+import base64, binascii, hashlib, hmac, json, logging, time
 from pathlib import Path
 from typing import Literal
 
@@ -23,17 +23,14 @@ MODELS = {
 }
 client = genai.Client(api_key=config.GEMINI_API_KEY)
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-KEY = hashlib.sha256(secrets.token_bytes(32) + config.APP_PASSCODE.encode()).digest()
+# Stable token: survives restarts; changing the passcode or API key revokes it.
+KEY = hashlib.sha256(f"{config.GEMINI_API_KEY}\0{config.APP_PASSCODE}".encode()).digest()
+TOKEN = hmac.new(KEY, b"motu-unlock", hashlib.sha256).hexdigest()
 FAILS: dict[str, list[float]] = {}
 
 
-def sign(exp: str) -> str:
-    return hmac.new(KEY, exp.encode(), hashlib.sha256).hexdigest()
-
-
 def check_token(auth: str) -> None:
-    exp, _, sig = auth.removeprefix("Bearer ").partition(".")
-    if not (exp.isdigit() and hmac.compare_digest(sig.encode(), sign(exp).encode()) and int(exp) > time.time()):
+    if not hmac.compare_digest(auth.removeprefix("Bearer ").encode(), TOKEN.encode()):
         raise HTTPException(401, "Locked")
 
 
@@ -53,31 +50,38 @@ async def auth(body: Login, request: Request):
         FAILS[ip].append(now)
         FAILS["*"].append(now)
         raise HTTPException(401, "Wrong passcode")
-    exp = str(int(now) + 12 * 3600)
-    return {"token": f"{exp}.{sign(exp)}"}
+    return {"token": TOKEN}
+
+
+class Attachment(BaseModel):
+    name: str = Field("file", max_length=200)
+    mime: Literal["image/jpeg", "application/pdf", "text/plain"]
+    data: str = Field(max_length=config.MAX_FILE_MB * 1_400_000)  # base64
 
 
 class Msg(BaseModel):
     role: Literal["user", "model"]
     text: str = Field("", max_length=60000)
-    images: list[str] = Field(default_factory=list, max_length=4)  # base64 JPEG
+    files: list[Attachment] = Field(default_factory=list, max_length=4)
 
 
 class Chat(BaseModel):
     model: str = "motu-oligo-1"
+    guided: bool = False
     messages: list[Msg] = Field(min_length=1, max_length=40)
 
 
 def to_content(m: Msg):
     parts = []
-    for data in m.images:
-        if len(data) > 2_000_000:
-            raise HTTPException(413, "Image too large")
+    for f in m.files:
         try:
-            raw = base64.b64decode(data, validate=True)
+            raw = base64.b64decode(f.data, validate=True)
         except binascii.Error:
-            raise HTTPException(400, "Bad image")
-        parts.append(types.Part.from_bytes(data=raw, mime_type="image/jpeg"))
+            raise HTTPException(400, "Bad file")
+        if f.mime == "text/plain":
+            parts.append(types.Part.from_text(text=f"Attached file {f.name}:\n{raw.decode('utf-8', 'replace')}"))
+        else:
+            parts.append(types.Part.from_bytes(data=raw, mime_type=f.mime))
     if m.text:
         parts.append(types.Part.from_text(text=m.text))
     return types.Content(role=m.role, parts=parts) if parts else None
@@ -92,13 +96,15 @@ async def chat(body: Chat, authorization: str = Header("")):
     check_token(authorization)
     if body.model not in MODELS:
         raise HTTPException(400, "Unknown model")
+    if sum(len(f.data) for m in body.messages for f in m.files) > 20_000_000:
+        raise HTTPException(413, "Attachments too large")
     name, chain, keep = MODELS[body.model]
     contents = [c for m in body.messages[-(keep + 1):] if (c := to_content(m))]
     while contents and contents[0].role != "user":
         contents.pop(0)
     if not contents:
         raise HTTPException(400, "Empty message")
-    cfg = types.GenerateContentConfig(system_instruction=build_prompt(name, body.model))
+    cfg = types.GenerateContentConfig(system_instruction=build_prompt(name, body.model, body.guided))
 
     async def stream():
         for gm in chain:

@@ -42,30 +42,40 @@
       <option value="motu-poly-1">Motu Poly · Flagship</option>
       <option value="motu-starch-1">Motu Starch · Deep Memory</option>
     </select>
-    <button id="new" aria-label="New chat">＋</button>
+    <span style="width:44px"></span>
   </header>
   <div id="feed"></div>
   <footer>
     <div id="previews"></div>
-    <div id="attach" hidden>
-      <button data-pick="camera">Take Photo</button>
-      <button data-pick="gallery">Choose from Gallery</button>
+    <div id="attach" class="card" hidden>
+      <button data-pick="files">📎 Upload files (Images &amp; Documents)</button>
+      <button data-pick="camera">📷 Take Photo</button>
+      <button id="guideBtn">💡 Guided Learning Mode</button>
     </div>
+    <button id="guideChip" hidden>💡 Guided Learning ✕</button>
     <div id="composer">
-      <button id="plus" aria-label="Add image">＋</button>
+      <button id="plus" aria-label="Add attachment">＋</button>
       <button id="mic" aria-label="Voice input">🎤</button>
       <textarea id="input" rows="1" placeholder="Ask Motu" aria-label="Message"></textarea>
       <button id="send" class="gold" aria-label="Send">↑</button>
     </div>
   </footer>
   <input id="camera" type="file" accept="image/*" capture="environment" hidden>
-  <input id="gallery" type="file" accept="image/*" multiple hidden>
+  <input id="files" type="file" accept="image/png,image/jpeg,image/webp,.pdf,.txt,.md,.csv,.py,.js,.html" multiple hidden>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
   <div id="shade" hidden></div>
   <aside id="side">
-    <h2>Chats</h2>
+    <div class="brand"><img src="/static/icons/icon-192.png" alt="" width="36" height="36"><b>Motu</b><button id="closeSide" aria-label="Close sidebar">✕</button></div>
+    <button id="new" class="nav pill">✎ New Chat</button>
+    <button id="searchBtn" class="nav">🔍 Search Chats</button>
+    <input id="search" type="search" placeholder="Search titles and messages" aria-label="Search chats" hidden>
+    <button id="libBtn" class="nav">🖼️ Library</button>
     <ul id="list"></ul>
+    <div class="backup"><button id="export">Export Chats</button><button id="import">Import Chats</button></div>
     <button id="lockBtn" class="gold">Lock App</button>
   </aside>
+  <div id="ctx" class="card" hidden></div>
+  <dialog id="modal"><div class="brand"><b id="modalTitle"></b><button id="modalClose" aria-label="Close">✕</button></div><div id="modalBody"></div></dialog>
 </main>
 </body>
 </html>
